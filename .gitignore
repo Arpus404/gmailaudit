@@ -1,0 +1,16 @@
+# Archives originales et éventuelles copies locales
+entrees/*
+!entrees/.gitkeep
+*.zip
+*.mbox
+*.mbx
+
+# Rapports et correspondance privée entre identifiants et adresses
+rapports/*
+!rapports/.gitkeep
+prive/*
+!prive/.gitkeep
+
+# Artefacts temporaires du traitement
+__pycache__/
+*.py[cod]
