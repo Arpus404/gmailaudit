@@ -1,26 +1,29 @@
 # État du projet
 
-**Statut : ANALYSE PARTIELLE — VÉRIFICATION HUMAINE ET AUTRES EXPORTS EN ATTENTE**
+## Orientation produit
 
-Dernière mise à jour : 27 novembre 2026
+**Application locale d'audit Gmail, réutilisable par différents utilisateurs et sans limite fixe de boîtes.** Elle reçoit des exports Google Takeout ZIP/MBOX déposés localement; elle ne demande pas de connexion Gmail et ne transmet pas de contenu à l'extérieur.
+
+Le moteur en ligne de commande accepte désormais des identifiants extensibles comme `GMAIL_01`, `GMAIL_02`, etc. Une interface web locale générique, l'import interactif, le suivi de plusieurs dossiers et la validation humaine dans l'interface restent à concevoir.
+
+Dernière mise à jour : 29 novembre 2026
+
+## Audit de référence actuel
 
 | Indicateur | État constaté |
 |---|---:|
-| Boîtes Gmail dans le périmètre | 8 |
-| Exports demandés/lancés | 2 |
-| Archives ZIP reçues | 0 |
-| MBOX autonomes reçus et analysés | 1 (`GMAIL_01`) |
+| Exports ZIP fournis | 0 |
+| MBOX autonomes fournis et analysés | 1 (`GMAIL_01`) |
 | Messages parcourus dans ce MBOX | 2 860 |
 | Éléments candidats consignés | 2 609 |
 | Domaines d'expéditeur provisoires | 67 |
-| Comptes confirmés manuellement à ce jour | 0 |
-| Cas `REVIEW_REQUIRED` en attente | 57 |
-| Autres boîtes sans MBOX fourni | 7 |
-| Boîtes restant à exporter | 6 |
+| Comptes confirmés manuellement | 0 à ce jour |
+| Cas `REVIEW_REQUIRED` | 57 |
+| Résultats préliminaires vérifiés par une personne | 0 |
 
-Le MBOX autonome a été validé par empreinte SHA-256 et structure MBOX, puis présélectionné localement le 24 novembre. Aucun ZIP n'a été fourni. Les **67 domaines sont des clés provisoires**, pas 67 services découverts. Les **2 609 lignes sont des indices candidats**, pas des comptes confirmés. Les résultats sont dans `rapports/validation_GMAIL_01.json` et `rapports/audit_20261124T214402Z/`.
+Ces chiffres décrivent un audit de référence lié au premier usage du projet; ils ne limitent pas l'application à huit boîtes ni à un seul utilisateur. La présélection date du 24 novembre 2026. Les domaines sont des clés provisoires et les lignes sont des indices, pas des comptes découverts. La revue humaine n'a pas commencé.
 
-## Résultats préliminaires par classe
+## Résultats de la présélection de référence
 
 | Classe | Nombre de lignes candidates |
 |---|---:|
@@ -31,10 +34,10 @@ Le MBOX autonome a été validé par empreinte SHA-256 et structure MBOX, puis p
 | `REVIEW_REQUIRED` | 57 |
 | `FALSE_POSITIVE` | 0 |
 
-La revue humaine n'a pas encore commencé; aucun compte n'a donc été confirmé manuellement. Chaque ligne candidate doit être vérifiée avant la production de l'inventaire final. La file `file_examen_manuel.csv` ne contient que les 57 cas ambigus; les autres indices sont également à contrôler. La période des messages candidats datés, du 19 novembre 2022 au 24 novembre 2026, ne décrit pas toute la boîte et ne donne aucune date d'inscription.
+Les 57 cas ambigus figurent dans `rapports/audit_20261124T214402Z/file_examen_manuel.csv`; toutes les autres lignes de `inventaire_preliminaire.csv` nécessitent aussi une revue avant toute conclusion. Les rapports détaillés et la correspondance privée restent exclus du dépôt GitHub.
 
 ## Prochaine étape
 
-Commencer la vérification locale des cas ambigus dans `rapports/audit_20261124T214402Z/file_examen_manuel.csv`, puis contrôler les autres lignes de `inventaire_preliminaire.csv`. Conserver toute correspondance avec une adresse réelle dans le dossier privé. À réception d'un nouvel export, le déposer intact dans `entrees/`, l'identifier avec `GMAIL_01` à `GMAIL_08`, puis suivre [GUIDE_LOCAL_FR.md](GUIDE_LOCAL_FR.md) pour inventorier et valider son contenu avant toute analyse.
+Pour l'audit de référence, examiner localement la file des 57 cas ambigus puis les autres indices. Pour l'application générique, continuer la conception de l'interface locale afin que toute personne puisse déposer un ou plusieurs exports Takeout, les valider, les réviser et exporter ses résultats. À réception d'un autre export, garder la source intacte, l'identifier avec le prochain identifiant neutre et la valider avant analyse.
 
-Six boîtes restent à exporter; l'achèvement ou le téléchargement du second export déjà demandé n'est pas confirmé. Aucun mot de passe ni code d'authentification n'est nécessaire. L'absence de courriel ne prouve pas l'absence d'un compte.
+Six boîtes restent à exporter dans l'audit de référence et l'achèvement du second export déjà lancé n'est pas confirmé. L'absence de courriel ne prouve pas l'absence d'un compte.

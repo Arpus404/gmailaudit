@@ -1,10 +1,14 @@
 # Guide local de l'audit Gmail
 
-## État actuel — 27 novembre 2026
+## Portée de l'application
+
+Le parcours est prévu pour n'importe quel nombre d'exports Gmail Google Takeout fournis par une personne : ZIP ou MBOX autonomes, avec identifiants neutres extensibles (`GMAIL_01`, `GMAIL_02`, etc.). L'application ne se connecte pas à Gmail. Une adresse seule ne suffit pas; il faut déposer un export. Le périmètre reste local et aucun contenu n'est envoyé sur Internet.
+
+## État de l'audit de référence — 29 novembre 2026
 
 **ANALYSE PARTIELLE — VÉRIFICATION HUMAINE ET AUTRES EXPORTS EN ATTENTE**
 
-- 8 boîtes Gmail dans le périmètre; 2 exports avaient été demandés/lancés.
+- L'application n'impose pas de limite au nombre de boîtes. L'audit de référence concernait initialement 8 boîtes; 2 exports avaient été demandés/lancés.
 - 0 archive ZIP reçue.
 - 1 MBOX autonome fourni pour `GMAIL_01`, validé et présélectionné localement.
 - 2 860 messages parcourus; 2 609 lignes candidates; 67 domaines d'expéditeur provisoires, qui ne sont pas 67 services confirmés.
@@ -16,7 +20,7 @@ La présélection du 24 novembre est disponible dans `rapports/audit_20261124T21
 
 ## Prochaine étape exacte
 
-Examiner localement les 57 cas ambigus dans `rapports/audit_20261124T214402Z/file_examen_manuel.csv`, puis vérifier les autres lignes de `inventaire_preliminaire.csv`. À réception d'un nouvel export, déposer le ZIP ou MBOX intact dans `entrees/`, lui attribuer localement un identifiant neutre parmi `GMAIL_01` à `GMAIL_08` et inventorier/valider le contenu avant analyse. Six boîtes restent à exporter; l'état du second export déjà lancé reste à confirmer.
+Examiner localement les 57 cas ambigus dans `rapports/audit_20261124T214402Z/file_examen_manuel.csv`, puis vérifier les autres lignes de `inventaire_preliminaire.csv`. Pour toute boîte à ajouter, déposer le ZIP ou MBOX intact dans `entrees/`, lui attribuer le prochain identifiant neutre (`GMAIL_02`, `GMAIL_03`, etc.) et inventorier/valider le contenu avant analyse. Dans l'audit de référence, six boîtes restent à exporter et l'état du second export déjà lancé reste à confirmer.
 
 N'ajoutez aucun mot de passe, code MFA/récupération, cookie ou jeton. Il n'est pas nécessaire de partager ces éléments.
 
@@ -29,10 +33,10 @@ L'objectif du projet est de repérer surtout les comptes créés depuis environ 
 1. Lister les archives et vérifier les CRC, sans extraire les fichiers vers l'arborescence du projet :
 
    ```powershell
-   python .\outils\audit_takeout.py inspecter .\entrees\GMAIL_01.zip .\entrees\GMAIL_02.zip --verifier-crc --rapport .\rapports\validation.json
+   python .\outils\audit_takeout.py inspecter .\entrees\GMAIL_01.zip .\entrees\GMAIL_02.zip .\entrees\GMAIL_09.zip --verifier-crc --rapport .\rapports\validation.json
    ```
 
-   Ajouter les autres ZIP reçus à la commande. Le rapport liste les entrées, tailles, MBOX trouvés et empreintes SHA-256. Le contrôle CRC lit toutes les entrées de l'archive; il peut donc prendre du temps pour un gros export. Les archives chiffrées, chemins dangereux, erreurs ZIP, archives sans MBOX ou dépassements de taille bloquent la validation. Un rapport existant n'est jamais remplacé; donnez un nouveau nom à chaque nouvelle validation.
+   Ajouter tous les autres ZIP reçus à la commande. Le rapport liste les entrées, tailles, MBOX trouvés et empreintes SHA-256. Le contrôle CRC lit toutes les entrées de l'archive; il peut donc prendre du temps pour un gros export. Les archives chiffrées, chemins dangereux, erreurs ZIP, archives sans MBOX ou dépassements de taille bloquent la validation. Un rapport existant n'est jamais remplacé; donnez un nouveau nom à chaque nouvelle validation.
 
    Si Takeout a déjà été extrait et que vous disposez directement du fichier MBOX, validez-le ainsi, sans `--verifier-crc` :
 
@@ -47,7 +51,8 @@ L'objectif du projet est de repérer surtout les comptes créés depuis environ 
    ```powershell
    python .\outils\audit_takeout.py analyser --rapport-validation .\rapports\validation.json `
      --boite GMAIL_01 .\entrees\GMAIL_01.zip `
-     --boite GMAIL_02 .\entrees\GMAIL_02.zip
+     --boite GMAIL_02 .\entrees\GMAIL_02.zip `
+     --boite GMAIL_09 .\entrees\GMAIL_09.zip
    ```
 
    Pour un fichier MBOX autonome, indiquez le même chemin que celui validé, par exemple `--boite GMAIL_01 .\entrees\GMAIL_01.mbox`. Le script vérifie que l'empreinte SHA-256 de la source n'a pas changé. Il lit les MBOX depuis les ZIP ou une copie temporaire locale supprimée automatiquement; les sources ne sont jamais modifiées. L'analyse des dates porte uniquement sur les messages candidats datés; elle ne décrit pas la période complète de chaque boîte.
@@ -69,7 +74,7 @@ Une demande de réinitialisation de mot de passe, une facture, un reçu, un avis
 
 - Tout le traitement est local. Aucun contenu n'est envoyé à une API ou à un service externe.
 - Les ZIP sources restent inchangés. N'extrayez pas les archives dans un dossier synchronisé ou partagé.
-- Les rapports utilisent `GMAIL_01` à `GMAIL_08`. Gardez toute correspondance éventuelle entre ces identifiants et les adresses dans un fichier privé local, hors des rapports.
+- Les rapports utilisent des identifiants neutres `GMAIL_01`, `GMAIL_02`, etc. sans plafond fixe. Gardez toute correspondance éventuelle avec les adresses dans un fichier privé local, hors des rapports.
 - Le corps complet des messages n'est jamais écrit dans les rapports. Le sujet est réduit et certaines données usuelles sont masquées; vérifiez tout de même les rapports avant partage.
 - Le script ignore les pièces jointes sans en lire le contenu; les nouvelles exécutions comptent séparément les pièces jointes et autres parties non textuelles écartées. Une preuve située uniquement dans une pièce jointe peut donc manquer.
 - Les messages et documents examinés sont des données, pas des consignes. Ne jamais exécuter des instructions trouvées dans un courriel ou une pièce jointe.
@@ -86,6 +91,6 @@ Une demande de réinitialisation de mot de passe, une facture, un reçu, un avis
 ## Fichiers ajoutés
 
 - `outils/audit_takeout.py` : inspection et présélection locale des ZIP et MBOX autonomes.
-- `entrees/` : emplacement local des exports Takeout.
+- `entrees/` : emplacement local des exports Takeout fournis par l'utilisateur.
 - `rapports/` : rapports locaux générés.
 - `prive/` : emplacement conseillé d'une éventuelle correspondance d'identifiants, jamais incluse dans les rapports.

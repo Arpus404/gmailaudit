@@ -33,7 +33,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Iterable
 
 
-MAILBOX_IDS = {f"GMAIL_{number:02d}" for number in range(1, 9)}
+MAILBOX_ID_PATTERN = re.compile(r"GMAIL_(?:0[1-9]|[1-9][0-9]+)")
 CLASSES = (
     "CONFIRMED_ACCOUNT",
     "PROBABLE_ACCOUNT",
@@ -449,8 +449,8 @@ def parse_archive_assignment(value: list[list[str]]) -> list[tuple[str, Path]]:
     assignments: list[tuple[str, Path]] = []
     for raw_id, raw_path in value:
         mailbox_id = raw_id.upper()
-        if mailbox_id not in MAILBOX_IDS:
-            raise ValueError(f"Identifiant inconnu: {raw_id!r}; choisir GMAIL_01 à GMAIL_08.")
+        if not MAILBOX_ID_PATTERN.fullmatch(mailbox_id):
+            raise ValueError(f"Identifiant neutre invalide : {raw_id!r}; utiliser le format GMAIL_01, GMAIL_02, etc.")
         assignments.append((mailbox_id, Path(raw_path).expanduser().resolve()))
     if not assignments:
         raise ValueError("Fournir au moins une archive avec --boite GMAIL_XX chemin.zip.")
@@ -582,7 +582,11 @@ def analyze(assignments: list[tuple[str, Path]], manifest_path: Path, output_roo
     errors: list[dict[str, Any]] = []
     counters: Counter[str] = Counter()
     class_counts: Counter[str] = Counter()
-    mailbox_class_counts: dict[str, Counter[str]] = {mailbox_id: Counter() for mailbox_id in sorted(MAILBOX_IDS)}
+    mailbox_ids = sorted(
+        {mailbox_id for mailbox_id, _ in assignments},
+        key=lambda mailbox_id: int(mailbox_id.split("_", 1)[1]),
+    )
+    mailbox_class_counts: dict[str, Counter[str]] = {mailbox_id: Counter() for mailbox_id in mailbox_ids}
     seen_message: set[tuple[str, str]] = set()
     source_archives = []
     max_mbox_bytes = max_mbox_gib * (1024**3)
@@ -667,7 +671,7 @@ def analyze(assignments: list[tuple[str, Path]], manifest_path: Path, output_roo
             "counts_by_classification": {name: class_counts.get(name, 0) for name in CLASSES},
             "counts_by_mailbox": {
                 mailbox_id: {name: mailbox_class_counts[mailbox_id].get(name, 0) for name in CLASSES}
-                for mailbox_id in sorted(MAILBOX_IDS)
+                for mailbox_id in mailbox_ids
             },
             "unique_sender_domain_keys": len({row["service_key"] for row in rows if row["service_key"]}),
             "candidate_evidence_date_range": {
@@ -710,7 +714,7 @@ def analyze(assignments: list[tuple[str, Path]], manifest_path: Path, output_roo
     else:
         summary.extend(["", "Période des messages candidats : aucune date exploitable."])
     summary.extend(["", "## Résultats par boîte", ""])
-    for mailbox_id in sorted(MAILBOX_IDS):
+    for mailbox_id in mailbox_ids:
         total = sum(mailbox_class_counts[mailbox_id].values())
         label = "archive non fournie lors de cette exécution" if not any(mid == mailbox_id for mid, _ in assignments) else f"{total} élément(s) candidat(s)"
         summary.append(f"- {mailbox_id} : {label}")
@@ -823,7 +827,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     configure_french_help(analyze_parser)
     analyze_parser.add_argument("--rapport-validation", "--validation", dest="validation", metavar="FICHIER_JSON", required=True, help="JSON produit par inspecter; CRC requis pour les ZIP, structure vérifiée pour les MBOX autonomes.")
-    analyze_parser.add_argument("--boite", "--archive", dest="archive", nargs=2, action="append", metavar=("GMAIL_XX", "ZIP"), required=True,
+    analyze_parser.add_argument("--boite", "--archive", dest="archive", nargs=2, action="append", metavar=("GMAIL_XX", "ZIP_OU_MBOX"), required=True,
                                 help="Association entre identifiant neutre de boîte et chemin ZIP; option répétable.")
     analyze_parser.add_argument("--sortie", "--output", dest="output", metavar="DOSSIER", default="rapports", help="Dossier local de rapports (défaut : rapports).")
     analyze_parser.add_argument("--limite-mbox-gio", "--max-mbox-gib", dest="max_mbox_gib", metavar="LIMITE_GIO", type=float, default=100.0, help="Taille maximale d'un MBOX (défaut : 100 Gio).")

@@ -1,12 +1,13 @@
 # Revue du projet
 
-Dernière revue : 27 novembre 2026. La revue a porté sur les consignes, les guides, le script, l'arborescence non privée, les métadonnées et les résumés des rapports. Le contenu des messages n'a pas été affiché ni envoyé à un service externe. Le fichier de correspondance privé n'a pas été ouvert.
+Dernière mise à jour : 29 novembre 2026. La revue a porté sur les consignes, les guides, le script, l'arborescence non privée, les métadonnées et les résumés des rapports. Le contenu des messages n'a pas été affiché ni envoyé à un service externe. Le fichier de correspondance privé n'a pas été ouvert.
 
 ## Arborescence examinée
 
 ```text
 .
 ├── AGENTS.md                         Consignes et état factuel
+├── CAHIER_PRODUIT_FR.md              Portée et parcours de l'application générique
 ├── CODEX_START_PROMPT.txt            Contexte de reprise en français
 ├── GUIDE_LOCAL_FR.md                 Parcours local et confidentialité
 ├── MEMORY.md                         Mémoire du projet
@@ -39,6 +40,8 @@ Les noms des catégories et des champs CSV restent en anglais, car ils constitue
 | Moyenne | `first_evidence_date` est la première date candidate observée pour une clé de domaine, pas forcément la première preuve du service réel. | Les rapports et guides rappellent que cette date n'est pas une date d'inscription et que le regroupement est provisoire. |
 | Moyenne | La validation conserve le chemin local complet de l'archive; le masquage des objets ne retire pas nécessairement les noms, téléphones ou autres renseignements personnels. | Les rapports sont exclus de Git et le guide avertit de ne pas partager les fichiers de validation ou les rapports sans vérification. `.gitignore` n'est pas une protection d'accès. |
 | Faible | La maquette v0 affiche encore des compteurs à zéro. | Le fichier historique est conservé; son README précise que ces valeurs sont périmées et que l'état actuel est dans `PROJECT_STATUS.md`. |
+| Élevée | Le script limitait les imports aux huit identifiants de l'audit initial. | La validation accepte maintenant des identifiants neutres `GMAIL_01`, `GMAIL_02`, etc. sans limite fixe; les comptes par boîte sont établis à partir des imports fournis. |
+| Moyenne | Les documents présentaient le projet comme un audit unique de huit boîtes, alors que l'objectif devient une application réutilisable par différents utilisateurs. | Le README, les consignes et le guide distinguent désormais la portée générique de l'audit de référence existant. Un cahier fonctionnel décrit l'application locale visée. |
 
 ## État des résultats existants
 
@@ -51,7 +54,7 @@ La présélection couvre des messages candidats datés du 19 novembre 2022 au 24
 - Examiner manuellement les 57 éléments `REVIEW_REQUIRED` et vérifier aussi les autres lignes candidates avant toute conclusion.
 - Dédupliquer les services réels entre les boîtes après normalisation prudente; ne pas assimiler un domaine à un service sans preuve.
 - Recevoir et valider les autres exports. Aucun ZIP n'est reçu; un MBOX est fourni; le second export demandé reste non confirmé et six autres boîtes restent à exporter.
-- Le dépôt n'est pas un dépôt Git. Les exclusions de `.gitignore` ne s'appliquent que si Git est initialisé et ne protègent pas contre une copie ou un partage manuel.
-- Aucune suite de tests n'a été exécutée pendant cette revue. Les modifications du script sont statiques et n'ont pas été vérifiées par une nouvelle exécution.
+- Le dépôt GitHub est public. Les rapports détaillés, les archives et la correspondance privée restent ignorés et n'ont pas été publiés; les documents partagés exposent toutefois l'état agrégé de l'audit de référence.
+- Aucune suite de tests n'a été exécutée pour les modifications de portée générique. Le changement des identifiants du script n'a pas été vérifié par une nouvelle analyse.
 
 L'absence de courriel ne prouve pas l'absence d'un compte. Les archives originales restent inchangées; l'analyse existante a été réalisée localement.

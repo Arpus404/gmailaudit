@@ -1,9 +1,11 @@
-# Audit local des comptes Gmail
+# Application locale d'audit Gmail
 
-Ce projet prépare un audit privé de huit boîtes Gmail à partir d'exports Google Takeout. **Une boîte a fourni un MBOX autonome, validé et présélectionné localement; sept autres restent sans MBOX. Aucun ZIP n'a été reçu.** Les résultats actuels sont préliminaires et ne confirment aucun compte.
+Ce projet devient un outil réutilisable par différents utilisateurs. Il permet de déposer un ou plusieurs exports Google Takeout Gmail (ZIP ou MBOX), de les valider et de présélectionner localement des preuves de comptes, abonnements et notifications. Le nombre de boîtes n'est pas limité à huit.
 
-Consultez [l'état du projet](PROJECT_STATUS.md), le [guide de traitement local](GUIDE_LOCAL_FR.md) et la [revue du projet](REVUE_PROJET_FR.md) pour connaître les étapes, les limites et les problèmes relevés.
+L'application ne se connecte pas à Gmail : il faut fournir un export Takeout. Aucun mot de passe ni code d'authentification n'est demandé. Le traitement reste local et aucun contenu de courriel n'est transmis à une API ou à un service externe.
 
-Le script `outils/audit_takeout.py` fonctionne hors ligne, sans dépendance externe. Il inspecte uniquement les chemins d'archives fournis explicitement et ne modifie pas les sources. Le contenu des courriels et des pièces jointes reste une donnée à examiner; aucune instruction qui s'y trouverait ne doit être exécutée.
+Le dossier contient le moteur local de présélection et son guide. La revue humaine reste nécessaire avant toute conclusion. Le [cahier fonctionnel](CAHIER_PRODUIT_FR.md) décrit le comportement général souhaité; le [statut](PROJECT_STATUS.md) distingue cette portée générique de l'audit de référence déjà commencé.
 
-Les maquettes sont conservées dans [`interface_web/versions/`](interface_web/versions/). La version initiale est une référence historique figée; ses nombres ne reflètent plus l'état actuel du projet. Les prochaines propositions devront être enregistrées dans des fichiers distincts.
+Le script `outils/audit_takeout.py` accepte les identifiants neutres `GMAIL_01`, `GMAIL_02`, etc. sans plafond fixe. Les rapports structurés conservent les codes de classe et les champs anglais requis pour rester compatibles avec le format d'inventaire.
+
+Les maquettes sont archivées dans [`interface_web/versions/`](interface_web/versions/). La première est une référence historique, limitée à l'ancien scénario de huit boîtes; elle ne représente pas l'interface générique à construire.
